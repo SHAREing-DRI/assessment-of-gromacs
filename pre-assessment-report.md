@@ -2,246 +2,181 @@
 License: Copyright © 2026 Durham University, SHAREing Project, MIT Licensed
 Creator: Andrew Naden
 Contributors: Andrew Naden; Ananya Gangopadhyay
-Summary: Pre-assessment reports template document
+Summary: Pre-assessment report template document
 ---
 
-# Pre-assessment template
+# <img src='./images/logo.svg' width=90 style="vertical-align:middle" alt="SHAREing logo"/> SHAREing: Pre-assessment report of GROMACS
 
-> [!NOTE]
->
-> 1. Guidance throughout this template is provided using information boxes, along with example text and placeholders.
-     The example text is not meant to be a complete comment, but a suggestion to get you started. Please remove the
-     information boxes and replace the example text in your report.
->
-> 2. The template is based on Chapter 4 of
-     the [performance assessment guidebook](https://shareing-dri.github.io/performance-assessment/guidebook). However,
-     the guidebook should not be necessary to perform the pre-assessment using this template.
->
-> 3. This template is not exhaustive, but should provide the framework for completing a pre-assessment using the
-     information submitted via
-     the [assessment submission form](https://forms.office.com/Pages/ResponsePage.aspx?id=i9hQcmhLKUW-RNWaLYpvlIUXnqx3D81Bt-KemxGOyY5UOU9RQkFSOE5UU1Y1QVZNS0QyNlFYNjRNOS4u),
-     by the submitter.
-
-## Assessment objective
-
-> [!IMPORTANT]
-> Is this a test submission, internal review or external review? If it is part of a larger project or funding, add that
-information here. You may also include your (the assessor's) name, optionally with contact details.
-
-A test submission of `<repository/website>`, version `<version_number>` using the `<benchmark_name>` benchmark. This
-assessment is performed by `<assessor_name>` of `<assessor_affiliation>` on `<assessment_date>`.
+A test assessment of [GROMACS](https://www.gromacs.org/), version [2026.4](https://manual.gromacs.org/2026.4/release-notes/index.html) on GPU platforms using the [`benchPEP-h`](https://www.mpinat.mpg.de/benchPEP-h) benchmark provided by the [Max Planck Institute](https://www.mpinat.mpg.de/grubmueller/bench) benchmark. This assessment is performed by Ananya Gangopadhyay of Durham University between 2nd and 9th October 2026.
 
 ## Disclaimers
 
 1. This report is not a commentary on code quality, but an indicator of the quality of the current SHAREing testing
-   methodology as of `<guidance_date>`.
+   methodology as of 14th September 2026.
 2. The pre-assessment is only a preliminary assessment of submission suitability and does not guarantee a full
    assessment. It will be provided to the submitter indicating if the full assessment will be undertaken or detail
    reasons for rejection.
 
 ## Table of contents
 
-> [!TIP]
-> Place `x` inside the box when complete to mark the checkbox.
+- [SHAREing: Pre-assessment report of GROMACS](#-shareing-pre-assessment-report-of-gromacs)
+  - [Disclaimers](#disclaimers)
+  - [Table of contents](#table-of-contents)
+  - [2. Benchmark setup](#2-benchmark-setup)
+    - [2.1 Fetch and build program](#21-fetch-and-build-program)
+    - [2.2 Fetch and run benchmark](#22-fetch-and-run-benchmark)
+    - [Reference architecture](#reference-architecture)
+  - [3. Description of working environment](#3-description-of-working-environment)
+    - [3.1 Hardware information](#31-hardware-information)
+    - [3.2 Libraries and modules](#32-libraries-and-modules)
+    - [3.3 Assessment tools](#33-assessment-tools)
+  - [4. Compiler setup and optimisations](#4-compiler-setup-and-optimisations)
+  - [5. Computational complexity and scaling](#5-computational-complexity-and-scaling)
+  - [6. Memory, storage and I/O](#6-memory-storage-and-io)
+  - [7. Additional comments from submitter](#7-additional-comments-from-submitter)
+  - [8. Pre-assessment outcome](#8-pre-assessment-outcome)
 
-- [ ] [1: Benchmark setup](#1-benchmark-setup)
-- [ ] [2: Description of working environment](#2-description-of-working-environment)
-- [ ] [3: Compiler setup and optimisations](#3-compiler-setup-and-optimisations)
-- [ ] [4: Computational complexity and scaling](#4-computational-complexity-and-scaling)
-- [ ] [5: Memory, storage and I/O](#5-memory-storage-and-io)
-- [ ] [6: Additional comments from submitter](#6-additional-comments-from-submitter)
-- [ ] [7: Pre-assessment outcome](#7-pre-assessment-outcome)
+## 2. Benchmark setup
 
-## 1: Benchmark setup
+### 2.1 Fetch and build program
 
-> [!IMPORTANT]
-> This section should be composed of information provided by the submitter.
-
-### Fetch and build program
-
-> [!IMPORTANT]
-> Provide commands to fetch and build the program. Include version numbers where possible.
-
-The submitter has requested an assessment of `<repository/program_name>`, version `<version_number`>/branch
-`<branch_name>`. It can be fetched/installed as follows:
-
-```bash
-# Example 1: Install specific version with a package manager
-spack install <program_name>@<version_number>
-
-# Example 2: Clone a specific branch of a repository
-git clone -p <branch_name> <repository> && make release
-```
-
-### Fetch and run benchmark
-
-> [!IMPORTANT]
-> Provide commands to fetch the benchmark. If it is directly provided by the submitter, note that here and provide as an
-attachment if permitted.
-
-The benchmark can be obtained from:
+The assessment is performed on version 2026.4 released on 2nd October 2026. It can be fetched as follows:
 
 ```bash
-git clone <benchmark_repository>
+wget https://ftp.gromacs.org/gromacs/gromacs-2026.4.tar.gz
 ```
 
-> [!IMPORTANT]
-> Provide instructions on how to run the benchmark and indicate the expected I/O.
-
-To run the benchmark:
+As per the [installation guide](https://manual.gromacs.org/2026.4/install-guide/index.html), the code can be compiled as follows:
 
 ```bash
-cd <benchmark_folder>
-mpirun -np 24 <program_executable> <benchmark_name> <output_file>
+tar xfz gromacs-2026.4.tar.gz
+cd gromacs-2026.4
+mkdir build
+cd build
+cmake .. -DGMX_BUILD_OWN_FFTW=ON -DREGRESSIONTEST_DOWNLOAD=ON
+make
+make check
+sudo make install
+source /usr/local/gromacs/bin/GMXRC
 ```
 
-The following output is expected every `<n>` iterations:
+The installation can be varied for a given platform through CMake options. For example `-DGMX_MPI=on` and `-DGMX_GPU=CUDA` enable MPI and NVIDIA CUDA support respectively.
 
-```txt
-<example-output>
+### 2.2 Fetch and run benchmark
+
+The Max Planck Institute provides a [set of free GROMACS benchmarks](https://www.mpinat.mpg.de/grubmueller/bench). Of these, the `benchPEP-h` is recommended for benchmarking powerful GPUs. The benchmark can be downloaded as follows:
+
+```bash
+wget https://www.mpinat.mpg.de/benchPEP-h && mv benchPEP-h benchPEP-h.zip
+unzip benchPEP-h
 ```
+
+These steps will produce the `benchPEP-h.tpr` file which will be used as the input to the benchmark, with the additional arguments required for the GPU run:
+
+```bash
+gmx mdrun -s benchPEP-h.tpr -nsteps 4000 -resetstep 3000 -pme gpu -update gpu -bonded gpu
+```
+
+The [benchmark documentation](https://www.mpinat.mpg.de/632182/bench.pdf) includes examples of different command line arguments to vary the configuration of the run. The documentation does not include an example output.
 
 ### Reference architecture
 
-> [!IMPORTANT]
-> Add details of the reference architecture as provided by the submitter. Add any relevant details you may find
-regarding the architecture/system online. If the same system is accessible to you for the assessment, then indicate that
-here and detail the information in the [next section](#hardware-information).
+[Reference benchmark results](https://www.mpinat.mpg.de/632182/bench.pdf) are provided for [GROMACS 2018](https://manual.gromacs.org/documentation/2018/download.html) on a single-node system containing [Intel E3-1240v6](https://www.intel.com/content/www/us/en/products/sku/97469/intel-xeon-processor-e31240-v6-8m-cache-3-70-ghz/specifications.html), using 4 cores on one socket, and using an [NVIDIA GTX 1080 GPU](https://www.nvidia.com/content/geforce-gtx/GTX_1080_User_Guide.pdf) with [CUDA 8.0](https://developer.nvidia.com/cuda-80-ga2-download-archive).
 
-## 2: Description of working environment
+## 3. Description of working environment
 
-### Hardware information
+The benchmark is to be executed on two different testbeds containing the NVIDIA H100 and NVIDIA RTX Pro 8000 GPUs, accessed via [DiRAC's COSMA facilities](https://cosma.readthedocs.io/en/latest/index.html) at Durham University, to assess their performance for a typical Molecular Dynamics simulation.
 
-> [!IMPORTANT]
-> Add the hardware information used, including where applicable the queue information if necessary. Comment on expected
-normal limit for the hardware, e.g. size of the largest interconnected set of nodes, or memory limitations. Compare with
-the reference architecture (if different), indicating any issues you may expect to see due to the differences.
+### 3.1 Hardware information
 
-The `<cluster_name>` system based at `<university/organisation>` was used for this assessment.
+The [H100 testbed on COSMA](https://cosma.readthedocs.io/en/latest/nvidiagpu.html#gh200-shareing) is on 1 node, `gn004`. This is accessible via `ssh` from 08:00 to 19:00 UK time and via SLURM on the `hardwarelab-gpu` partition outside those hours. It has the following specifications, corroborated with `cat /proc/cpuinfo`, `lscpu` and `nvidia-smi`:
 
-> [!IMPORTANT]
-> Provide processor, memory and cache information as well as interconnect information (e.g. Infiniband, NVlink - if
-across multiple nodes) of the system the assessment is to be performed on.
+| Specification               | Details                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------ |
+| Processor | 2 $\times$ [Intel Xeon Gold 6530 32-core Processors](https://www.intel.com/content/www/us/en/products/sku/237249/intel-xeon-gold-6530-processor-160m-cache-2-10-ghz/specifications.html) |
+| Clock speed / CPU           | Base: 2100 MHz; Boost: 4000 MHz                                                      |
+| Sockets / node              | 2                                                                                    |
+| Cores / socket              | 32                                                                                   |
+| NUMA domains / node       | 4                                                                                    |
+| Cache                       | 2MiB L1i/3MiB L1d / core, 128MiB L2 / core and 320MiB L3 Cache size / processor    |
+| RAM / node                  | 510GB                                                                           |
+| GPUs / node | 1 $\times$ [NVIDIA H100 GPU](https://resources.nvidia.com/en-us-hopper-architecture/nvidia-h100-tensor-c) |
 
-The hardware details for `<cluster_name>` are `[available at](<URL>)`. This information is corroborated by running
-`cat /proc/cpuinfo` on one of the compute nodes via an interactive session. There are `<num_nodes>` compute nodes on the
-system:
+The [RTX PRO 6000 testbed on COSMA](https://cosma.readthedocs.io/en/latest/nvidiagpu.html#rtx-pro-6000) is on 1 node, `gn005`. This is also accessible via `ssh` from 08:00 to 19:00 UK time and via SLURM on the `hardwarelab-gpu` partition outside those hours. It has the following specifications, corroborated with `cat /proc/cpuinfo`, `lscpu` and `nvidia-smi`:
 
-> [!IMPORTANT]
-> The table below is an example and should be adapted for "non-standard" architectures, e.g. systems with Grace Hopper
-nodes. A placeholder for hardware accelerators is provided. For most assessment projects, these are likely to be GPUs
-(generally Nvidia or AMD). But some cases may also work with FPGAs, ASICs etc. Include any relevant specifications.
+| Specification               | Details                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------ |
+| Processor | 2 $\times$ [128-core AMD EPYC 9745 (Turin) Processor](https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9745.html) |
+| Clock speed / CPU           | Base: 2400 MHz; Boost: 3700 MHz                                                      |
+| Sockets / node              | 2                                                                                    |
+| Cores / socket              | 128                                                                                   |
+| NUMA domains / node       | 8                                                                                    |
+| Cache                       | 8MiB L1i/12MiB L1d / core, 256MiB L2 / core and 512MiB L3 Cache size / processor    |
+| Simultaneous Multithreading | 2 threads / core                                                                     |
+| RAM / node                  | 2.3TB                                                                           |
+| GPUs / node | 1 $\times$ [NVIDIA RTX PRO 6000 Blackwell Server Edition](https://www.nvidia.com/en-gb/data-center/rtx-pro-6000-blackwell-server-edition/) |
 
-| Specification             | Per node                                                                     |
-|---------------------------|------------------------------------------------------------------------------|
-| Processors                | `<num_procs>` $\times$ `[<processor_name>](<link-to-online-details>)`        |
-| `<Hardware accelerators>` | `<num_gpus/fpgas>` $\times$ `[<accelerator_name>](<link-to-online-details>)` |
-| Clock speed per CPU       | `<freq>`MHz                                                                  |
-| Sockets                   | `<num_sockets>`                                                              |
-| Cores                     | `<num_cores>`                                                                |
-| RAM                       | `<memory_size>`GB `<memory_type>`                                            |
-| Local storage             | `<storage_size>`GB `<storage_type>`                                          |
+### 3.2 Libraries and modules
 
-> [!TIP]
-> Add details that you can obtain from the system or online information about sockets, NUMA regions, interconnects and
-cache sizes.
+On both testbeds, the [NVIDIA HPC SDK](https://developer.nvidia.com/hpc-sdk) is required for the compilers, MPI and numerical libraries. The latest version available on COSMA is version [26.9](https://developer.nvidia.com/hpc-sdk/releases/26.9). This is loaded as follows, and is the only configuration required for compiling and running the code:
 
-### Libraries and modules
+```bash
+module load nvhpc/26.9
+```
 
-> [!IMPORTANT]
-> Provide information on the libraries that need to be installed or modules that must be loaded based on the compilation
-information provided by the submitter.
+### 3.3 Assessment tools
 
-### Assessment tools
-
-> [!IMPORTANT]
->
-> 1. Limit pre-assessment tools to those with very low runtime. Mostly just focus on whether the program is running as
-     expected. Do not assess the results of the benchmark for correctness as that requires domain-specific knowledge.
-> 2. High level assessment tools and techniques which are expected to be useful, like global measures such as wall time.
-> 3. If additional information is provided, you can address the low-level assessment that may be required, and if you
-     may require privileges on the system. Only address this section if you confident that enough domain information has
-     been provided, with respect to scaling of the compute and memory with the problem size.
+The following tools are required for the pre-assessment and high-level assessments for this benchmark:
 
 1. Pre-assessment:
-    - `<tool_1>`
-    - `<tool_2>`
+    - `/usr/bin/time` for measuring runtime and memory usage. Runtime is also reported by the code itself (more information [below](#6-memory-storage-and-io))
+    - [`nvidia-smi`](https://developer.nvidia.com/system-management-interface) for basic GPU information
+    - While `darshan` is required for I/O, it is not available on either of the testbeds. Study of the I/O is therefore excluded from this assessment.
 
 2. High-level assessment:
-    - `<tool_1>`
-    - `<tool_2>`
+    - [Nsight Compute (`ncu`)](https://developer.nvidia.com/nsight-compute) for collecting GPU performance metrics
 
-3. Low-level assessment:
-    - `<tool_1>`
-    - `<tool_2>`
+## 4. Compiler setup and optimisations
 
-## 3: Compiler setup and optimisations
+To compile GROMACS for execution on a GPU, after referring to the [installation guide](https://manual.gromacs.org/current/install-guide/index.html), the following CMake settings were used:
 
-> [!IMPORTANT]
-> Based on the compilation information provided by submitter, comment on the following (where applicable):
->
-> - package manager (e.g. `spack`)
-> - build toolchain (e.g. `cmake`)
-> - main compiler version (e.g. GCC 11)
-> - compiler optimisations (e.g. -O3, `--fast-math`)
-> - additional accelerator libraries and versions (e.g. SYCL revision 11, Kokkos 5.1)
-> - any feature sets which are toggled on (e.g. vectorisation)
->
-> Add additional information about the impact of optimisations on convergence or correctness of results if provided by
-the submitter. If there are any issues with compatibility on the machine you are testing on, or any build issues
-experienced, provide details
+```bash
+cmake -S . -B build-cuda -DCMAKE_INSTALL_PREFIX=$INSTALLDIR -DGMX_BUILD_OWN_FFTW=ON -DREGRESSIONTEST_DOWNLOAD=OFF -DGMX_GPU=CUDA -DGMX_SIMD=AVX_512
+cmake --build build-cuda -j 8
+cmake --install build-cuda
+source $INSTALLDIR/bin/GMXRC
+```
 
-Build instructions from the user `<build_toolchain>` to build the `<program_name>` with `<optimisation_level>`.
+The code was compiled on the `cosma8` login node, after loading the `nvhpc` module. The `-DGMX_SIMD=AVX_512` was added after a preliminary run as GROMACS indicated that the setting would be suitable for both architectures. The compiled code with the benchmark ran on both testbeds successfully.
 
-> [!tip]
-> MAQAO should present missed compiler optimisation opportunities. Increasing the optimisation level may require
-re-converging the system to confirm accuracy. This may be outside the scope of the assessment.
+## 5. Computational complexity and scaling
 
-## 4: Computational complexity and scaling
+The only parameter that can be varied for the benchmark via command line is the `-nsteps` value to change the number of simulation iterations. The benchmark has a fixed number of atoms, time step size etc. To change these values, a different benchmark must be used, or the `.tpr` must be altered. As this requires domain specific knowledge, it would be not be addressed in this iteration of the assessment. Furthermore, as the testbeds each only have one GPU available, it would not be possible to do a strong or weak scaling analysis.
 
-> [!IMPORTANT]
-> Comment on the possibility of scaling the problem up and down, both in strong (changing number of work units e.g.
-CPUs, but keeping the problem size constant) and weak (changing the problem size but keeping number of work units the
-same) contexts. Add any information provided by the submitter regarding the scaling of _computation (i.e. work)_,
-_memory_ and _execution time_ as the problem size or work units are increased.
->
-> If there is existing scaling information (graphs or raw data) available, attach it to this report or add links to
-access it.
+## 6. Memory, storage and I/O
 
-The `<parameter>` value can be varied to increase the problem size for scaling tests.
+There is no information on memory, storage and I/O provided in the [benchmark](https://www.mpinat.mpg.de/grubmueller/bench) [documentation](https://www.mpinat.mpg.de/632182/bench.pdf) to use as a basis of comparison. The following information was collected from an interactive run of the benchmark on the `gn005` node with:
 
-## 5: Memory, storage and I/O
+```bash
+OMP_NUM_THREADS=1 /usr/bin/time -v mpirun -n 1 gmx mdrun -s benchPEP-h.tpr -nsteps 40000 -resetstep 20000 -gpu_id 0 -pme gpu -update gpu -bonded gpu
+```
 
-> [!IMPORTANT]
-> Comment on the expected in memory size of the program at runtime, including data. An estimate of this information
-should be provided as part of the submission. For jobs submitted to Hamilton as part of early assessment, the Hamilton
-dashboard can be used to gauge memory usage
-(see [Hamilton Portal Performance](https://www.durham.ac.uk/research/institutes-and-centres/advanced-research-computing/hamilton-supercomputer/usage/portal/performance/)).
+The total wall time for the run was 3190.87s, with the `MaxRSS` at 7266904kB or 7.27GB. The run of the benchmarks creates the following 5 files are written out (with their respective sizes via `du -sh *`) totalling 991.06MB:
 
-According to the submitter, the expected memory required for the benchmark is `<memory_size>`GB.
+```txt
+463M    confout.gro
+28K     ener.edr
+37K     md.log
+264M    state.cpt
+264M    state_prev.cpt
+```
 
-> [!IMPORTANT]
-> Comment on the expected storage requirements of the program, are there large amounts of temporary files (either in
-quantity or in total size)? An estimate of this information should be provided as part of the submission. A program that
-produces a large amount of temporary checkpoint files should have checkpoints turned off where possible.
+The run also writes out configuration information (number of GPUs, OpenMP threads etc.) and the final wall time to console output. This is also included in the in main `md.log` file, which has more detailed information on the benchmark parameters, averaged simulation results such as energy values etc.
 
-The benchmark also outputs files totalling `<storage_size>`MB.
+## 7. Additional comments from submitter
 
-> [!IMPORTANT]
-> Comment on the expected output, including when the I/O is performed, and your observations when running the benchmark.
-This output should be minimal when testing the working performance of the program rather than the I/O saturation.
-Excessive I/O will result in an inaccurate performance assessment and may result in rejection.
+Not applicable.
 
-The benchmark writes to the console output every `<n>`
-iterations [as indicated by the submitter](#fetch-and-run-benchmark).
+## 8. Pre-assessment outcome
 
-## 6: Additional comments from submitter
-
-> [!IMPORTANT]
-> Include any additional information from the submitter that does not fit the previous sections.
-
-## 7: Pre-assessment outcome
-
-> [!IMPORTANT]
-> Indicate whether the assessment will proceed to the high-level stage. If the assessment is rejected here, comment on
-why and how to proceed.
+The program is suitable to proceed to a high-level assessment for GPUs. An I/O assessment cannot be undertaken as a required tool like `darshan` is not available on the testbeds. The internode and intranode analysis also cannot be undertaken in this iteration of the assessment due to limited access to multiple GPUs. Furthermore, scaling the problem size requires domain knowledge.
