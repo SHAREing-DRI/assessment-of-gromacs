@@ -143,7 +143,8 @@ As with the H100 on `gn004`, the code and benchmark does not make effective use 
 
 ## 4. GPU-performance assessment on `gn005` split into two GPU instances
 
-(*N.B. Runs for obtaining GPU operations (with and without `ncu`) were conducted interactively via `ssh` and may have interference from other jobs. Will be updated with exclusive runs on the `hardwarelab-gpu` queue. The runtime for the full benchmark was, however, obtained from an exclusive run on the queue.*).
+> [!IMPORTANT]
+> Runs for obtaining GPU operations (with and without `ncu`) were conducted interactively via `ssh` and may have interference from other jobs. Will be updated with exclusive runs on the `hardwarelab-gpu` queue. The runtime for the full benchmark was, however, obtained from an exclusive run on the queue.
 
 For this assessment, the testbed's system administrator was asked to split the RTX 6000 PRO into two instances with MIG. As the GPU is split into two, the theoretical rate for each instance is assumed to be half of that of a full RTX 6000 PRO.
 
@@ -177,7 +178,8 @@ As with the H100 on `gn004` and the full RTX 6000 PRO, the code and benchmark do
 
 ## 5. GPU-performance assessment on `gn005` split into four GPU instances
 
-(*N.B. To be added*).
+> [!NOTE]
+> To be added.
 
 ## 6. Summary
 
