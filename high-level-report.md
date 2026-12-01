@@ -143,36 +143,33 @@ As with the H100 on `gn004`, the code and benchmark does not make effective use 
 
 ## 4. GPU-performance assessment on `gn005` split into two GPU instances
 
-> [!IMPORTANT]
-> Runs for obtaining GPU operations (with and without `ncu`) were conducted interactively via `ssh` and may have interference from other jobs. Will be updated with exclusive runs on the `hardwarelab-gpu` queue. The runtime for the full benchmark was, however, obtained from an exclusive run on the queue.
-
 For this assessment, the testbed's system administrator was asked to split the RTX 6000 PRO into two instances with MIG. As the GPU is split into two, the theoretical rate for each instance is assumed to be half of that of a full RTX 6000 PRO.
 
 The runtime reported for the [benchmark](#13-base-input) was 3,968s or 1 hour, 6 minutes and 8 seconds (as reported by the `/usr/bin/time`). The metrics for the GPU score were collected using the same commands used for the previous assessments:
 
 | Metric                                              |    # operations |
 |:----------------------------------------------------|----------------:|
-| `sm__sass_thread_inst_executed_op_fp16_pred_on.sum` |   4113060465847 |
-| `sm__sass_thread_inst_executed_op_fp32_pred_on.sum` | 110329537771718 |
+| `sm__sass_thread_inst_executed_op_fp16_pred_on.sum` |   4113045431019 |
+| `sm__sass_thread_inst_executed_op_fp32_pred_on.sum` | 110329161478132 |
 | `sm__sass_thread_inst_executed_op_fp64_pred_on.sum` |               0 |
-| Total                                               | 114442598237565 |
+| Total                                               | 114442206909151 |
 
-The total runtime for the configuration without profiling was 69.42s (as reported by `/usr/bin/time`). Again focussing on the FP32 operations, the observed and theoretical floating point rates are:
+The total runtime for the configuration without profiling was 70.47s (as reported by `/usr/bin/time`). Again focussing on the FP32 operations, the observed and theoretical floating point rates are:
 
 | Metric                   | MFLOPS                                             |
 |--------------------------|----------------------------------------------------|
 | $R^{GPU}_{theoretrical}$ | $\frac{126,200,000}{2}$ = 63,100,000               |
-| $R^{GPU}_{observed}$     | $\frac{110329537.772}{69.42}$ = 1,589,304.7792 |
+| $R^{GPU}_{observed}$     | $\frac{110329161.478}{63.67}$ = 1,565,618.86587 |
 
 Based on these results, we determined that this software has a score
-of $C^{GPU} = \frac{1,589,304.7792}{63,100,000}\approx$ 0.02518708049. As per the rubric, the metric is classified as
+of $C^{GPU} = \frac{1,589,304.7792}{63,100,000}\approx$ 0.02481170944. As per the rubric, the metric is classified as
 follows:
 
 | Peak FLOPS proportion     | Description                                                                                                                                                             | Score                            |
 |---------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------|
 | $C_{GPU} \ge$ 0.8         | <span style="background-color: #0080005f">GPU performance does not require further analysis.</span>                                                                     |                                  |
 | 0.8 $\gt C_{GPU} \ge$ 0.6 | <span style="background-color: #ffff005c">GPU performance may require further analysis as it may not be effectively using the hardware to its maximum potential.</span> |                                  |
-| 0.6 $\gt C_{GPU}$         | <span style="background-color: #ff00004e">GPU performance requires in-depth analysis.</span>                                                                            | $C_{GPU} \approx$ 0.02518708049 |
+| 0.6 $\gt C_{GPU}$         | <span style="background-color: #ff00004e">GPU performance requires in-depth analysis.</span>                                                                            | $C_{GPU} \approx$ 0.02481170944 |
 
 As with the H100 on `gn004` and the full RTX 6000 PRO, the code and benchmark does not make effective use of the performance capabilities of half of the GPU.
 
@@ -189,7 +186,7 @@ The following table collates the results of all above sections.
 |----------------------------------------------|----------------|---------------|
 | [H100](#2-gpu-performance-assessment-on-gn004)             | 0.03403989038 | 1,714,623.26347 MFLOPS        |
 | [RTX 6000 PRO (MIG off)](#3-gpu-performance-assessment-on-gn005-with-mig-disabled) | 0.01566459238       | 1,976,871.55881 MFLOPS       |
-| [RTX 6000 PRO (one of 2 instances)](#4-gpu-performance-assessment-on-gn005-split-into-two-gpu-instances) | 0.02518708049       | 1,589,304.7792 MFLOPS       |
+| [RTX 6000 PRO (one of 2 instances)](#4-gpu-performance-assessment-on-gn005-split-into-two-gpu-instances) | 0.02481170944       | 1,565,618.86587 MFLOPS       |
 | [RTX 6000 PRO (one of 4 instances)](#5-gpu-performance-assessment-on-gn005-split-into-four-gpu-instances) | `<gpu_score>`       | `<gpu_metric>` MFLOPS       |
 
 <img src='images/summary.png' width=500 alt="Summary"/>
