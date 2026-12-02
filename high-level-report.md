@@ -15,7 +15,7 @@ For this analysis, only the GPU assessment is carried out on two different GPU t
 - [x] [The full H100 on `gn004`](#2-gpu-performance-assessment-on-gn004)
 - [x] [The full RTX 6000 PRO with MIG disabled](#3-gpu-performance-assessment-on-gn005-with-mig-disabled)
 - [x] [One instance of an RTX 6000 PRO split into two instances with MIG](#3-gpu-performance-assessment-on-gn005-with-mig-disabled)
-- [ ] [One instance of an RTX 6000 PRO split into four instances with MIG](#3-gpu-performance-assessment-on-gn005-with-mig-disabled)
+- [x] [One instance of an RTX 6000 PRO split into four instances with MIG](#3-gpu-performance-assessment-on-gn005-with-mig-disabled)
 
 As noted in the [pre-assessment outcomes](pre-assessment-report.md#8-pre-assessment-outcome), assessments of I/O, intranode, and internode were not undertaken due to access limitation.
 
@@ -159,10 +159,42 @@ The total runtime for the configuration without profiling was 70.47s (as reporte
 | Metric                   | MFLOPS                                             |
 |--------------------------|----------------------------------------------------|
 | $R^{GPU}_{theoretrical}$ | $\frac{126,200,000}{2}$ = 63,100,000               |
-| $R^{GPU}_{observed}$     | $\frac{110329161.478}{63.67}$ = 1,565,618.86587 |
+| $R^{GPU}_{observed}$     | $\frac{110329161.478}{70.47}$ = 1,565,907.73774 |
 
 Based on these results, we determined that this software has a score
 of $C^{GPU} = \frac{1,589,304.7792}{63,100,000}\approx$ 0.02481170944. As per the rubric, the metric is classified as
+follows:
+
+| Peak FLOPS proportion     | Description                                                                                                                                                             | Score                            |
+|---------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------|
+| $C_{GPU} \ge$ 0.8         | <span style="background-color: #0080005f">GPU performance does not require further analysis.</span>                                                                     |                                  |
+| 0.8 $\gt C_{GPU} \ge$ 0.6 | <span style="background-color: #ffff005c">GPU performance may require further analysis as it may not be effectively using the hardware to its maximum potential.</span> |                                  |
+| 0.6 $\gt C_{GPU}$         | <span style="background-color: #ff00004e">GPU performance requires in-depth analysis.</span>                                                                            | $C_{GPU} \approx$ 0.02481628744 |
+
+As with the H100 on `gn004` and the full RTX 6000 PRO, the code and benchmark does not make effective use of the performance capabilities of half of the GPU.
+
+## 5. GPU-performance assessment on `gn005` split into four GPU instances
+
+For this assessment, the testbed's system administrator was asked to split the RTX 6000 PRO into four instances with MIG. As the GPU is split into four, the theoretical rate for each instance is assumed to be a quarter of that of a full RTX 6000 PRO.
+
+The runtime reported for the [benchmark](#13-base-input) was 6,142s or 1 hour, 42 minutes and 22 seconds (as reported by the `/usr/bin/time`). The metrics for the GPU score were collected using the same commands used for the previous assessments:
+
+| Metric                                              |    # operations |
+|:----------------------------------------------------|----------------:|
+| `sm__sass_thread_inst_executed_op_fp16_pred_on.sum` |   4113062133968 |
+| `sm__sass_thread_inst_executed_op_fp32_pred_on.sum` | 110329314048630 |
+| `sm__sass_thread_inst_executed_op_fp64_pred_on.sum` |               0 |
+| Total                                               | 114442376182598 |
+
+The total runtime for the configuration without profiling was 89.32s (as reported by `/usr/bin/time`). Again focussing on the FP32 operations, the observed and theoretical floating point rates are:
+
+| Metric                   | MFLOPS                                             |
+|--------------------------|----------------------------------------------------|
+| $R^{GPU}_{theoretrical}$ | $\frac{126,200,000}{4}$ = 31,550,000               |
+| $R^{GPU}_{observed}$     | $\frac{110329314.049}{89.32}$ = 1,235,213.99517 |
+
+Based on these results, we determined that this software has a score
+of $C^{GPU} = \frac{1,235,213.99517}{31,550,000}\approx$ 0.03915099826. As per the rubric, the metric is classified as
 follows:
 
 | Peak FLOPS proportion     | Description                                                                                                                                                             | Score                            |
@@ -173,11 +205,6 @@ follows:
 
 As with the H100 on `gn004` and the full RTX 6000 PRO, the code and benchmark does not make effective use of the performance capabilities of half of the GPU.
 
-## 5. GPU-performance assessment on `gn005` split into four GPU instances
-
-> [!NOTE]
-> To be added.
-
 ## 6. Summary
 
 The following table collates the results of all above sections.
@@ -186,15 +213,15 @@ The following table collates the results of all above sections.
 |----------------------------------------------|----------------|---------------|
 | [H100](#2-gpu-performance-assessment-on-gn004)             | 0.03403989038 | 1,714,623.26347 MFLOPS        |
 | [RTX 6000 PRO (MIG off)](#3-gpu-performance-assessment-on-gn005-with-mig-disabled) | 0.01566459238       | 1,976,871.55881 MFLOPS       |
-| [RTX 6000 PRO (one of 2 instances)](#4-gpu-performance-assessment-on-gn005-split-into-two-gpu-instances) | 0.02481170944       | 1,565,618.86587 MFLOPS       |
-| [RTX 6000 PRO (one of 4 instances)](#5-gpu-performance-assessment-on-gn005-split-into-four-gpu-instances) | `<gpu_score>`       | `<gpu_metric>` MFLOPS       |
+| [RTX 6000 PRO (one of 2 instances)](#4-gpu-performance-assessment-on-gn005-split-into-two-gpu-instances) | 0.02481628744      | 1,565,907.73774 MFLOPS       |
+| [RTX 6000 PRO (one of 4 instances)](#5-gpu-performance-assessment-on-gn005-split-into-four-gpu-instances) |  0.03915099826    | 1,235,213.99517 MFLOPS       |
 
 <img src='images/summary.png' width=500 alt="Summary"/>
 
 ## 7. High-level GPU assessment outcome
 
-The assessment of GROMACS with the `benchPEP.tpr` benchmark indicates low usage of the performance capabilities of both the GPUs, and MIG configurations in the case of the RTX 6000 PRO. A low-level analysis of the code on all platforms can help indentify the cause of this score.
+The assessment of GROMACS with the `benchPEP.tpr` benchmark indicates low usage of the performance capabilities of both GPUs, and MIG configurations in the case of the RTX 6000 PRO. A low-level analysis of the code on all platforms can help identify the cause of this score.
 
-Two caveats must, however, be noted. Firstly, while the PEP benchmark is suitable for the GPU ([as indicated here](https://www.mpinat.mpg.de/grubmueller/bench)), the benchmark was [previously analysed](https://www.mpinat.mpg.de/632182/bench.pdf) on a [GTX 1080](https://www.techpowerup.com/gpu-specs/geforce-gtx-1080.c2839) with CUDA 8.0, and may not be suitably large enough for modern versions of NVIDIA GPUs and CUDA. However, adjusting the benchmark or creatinh a more suitable configuration requires domain specific knowledge.
+Two caveats must, however, be noted. Firstly, while the PEP benchmark is suitable for the GPU ([as indicated here](https://www.mpinat.mpg.de/grubmueller/bench)), the benchmark was [previously analysed](https://www.mpinat.mpg.de/632182/bench.pdf) on a [GTX 1080](https://www.techpowerup.com/gpu-specs/geforce-gtx-1080.c2839) with CUDA 8.0, and may not be suitably large enough for modern versions of NVIDIA GPUs and CUDA. This is supported by then fact that the score improves when using only a quarter or half of the RTX 6000 PRO instead of the entire device. However, adjusting the benchmark or creating a more suitable configuration requires domain specific knowledge.
 
 Secondly, the runs conducted for the GPU metric in terms of execution time were also limited due to the overhead resulting from using Nsight Compute. An alternative tool for collecting the metrics with lower overhead would allow for running the benchmark with a long execution time and create metrics that are more indicative of real usage.
